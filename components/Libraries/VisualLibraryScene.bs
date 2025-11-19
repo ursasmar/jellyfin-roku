@@ -2124,6 +2124,12 @@ sub onMyListLoaded()
         paramData.SeriesId = focusedItem.json.LookupCI("SeriesId")
     end if
 
+    if canDeleteMedia(focusedItem.LookupCI("type"))
+        paramData.itemTitle = focusedItem.LookupCI("title")
+        paramData.itemType = focusedItem.LookupCI("type")
+        dialogData.push(tr("Delete"))
+    end if
+
     m.global.sceneManager.callFunc("optionDialog", "libraryitem", focusedItem.LookupCI("title") ?? tr("Options"), [], dialogData, paramData)
 end sub
 

@@ -1,3 +1,4 @@
+import "pkg:/source/enums/ItemType.bs"
 import "pkg:/source/utils/config.bs"
 
 function isNodeEvent(msg, field as string) as boolean
@@ -199,6 +200,11 @@ end function
 
 function option_dialog(options, message = "", defaultSelection = 0) as integer
     return show_dialog(message, options, defaultSelection)
+end function
+
+function canDeleteMedia(itemType as string) as boolean
+    if not chainLookupReturn(m.global.session, "user.Policy.EnableContentDeletion", false) then return false
+    return inArray([ItemType.AUDIO, ItemType.EPISODE, ItemType.MOVIE, ItemType.MUSICALBUM, ItemType.SEASON], itemType)
 end function
 
 function capitalize(input as string) as string
@@ -711,4 +717,3 @@ function getDefaultAudioTrackIndex(streams as dynamic)
 
     return -1
 end function
-

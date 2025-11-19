@@ -2,10 +2,12 @@ import "pkg:/source/api/baserequest.bs"
 import "pkg:/source/api/Image.bs"
 import "pkg:/source/api/Items.bs"
 import "pkg:/source/enums/ItemType.bs"
+import "pkg:/source/enums/KeyCode.bs"
 import "pkg:/source/enums/TaskControl.bs"
 import "pkg:/source/enums/ViewLoadStatus.bs"
 import "pkg:/source/utils/config.bs"
 import "pkg:/source/utils/deviceCapabilities.bs"
+import "pkg:/source/utils/misc.bs"
 
 sub init()
     m.top.imageDisplayMode = "scaleToZoom"
@@ -88,6 +90,22 @@ function onKeyEvent(key as string, press as boolean) as boolean
                     return true
                 end if
             end if
+        end if
+    else if isStringEqual(key, KeyCode.OPTIONS)
+        if m.searchRow.isinFocusChain()
+            focusedItem = getItemFocused()
+            if not isValid(focusedItem) then return false
+            if not canDeleteMedia(focusedItem.LookupCI("type")) then return false
+
+            itemTitle = focusedItem.LookupCI("title") ?? tr("Options")
+            params = {
+                id: focusedItem.LookupCI("id"),
+                itemTitle: focusedItem.LookupCI("title"),
+                itemType: focusedItem.LookupCI("type")
+            }
+
+            m.global.sceneManager.callFunc("optionDialog", "libraryitem", itemTitle, [], [tr("Delete")], params)
+            return true
         end if
     end if
     return false

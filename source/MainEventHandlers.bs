@@ -1381,6 +1381,13 @@ sub onDataReturnedEvent(msg)
         return
     end if
 
+    if isStringEqual(selectedPopupID, "deleteItemConfirm")
+        if isStringEqual(selectedPopupButton, tr("Yes"))
+            deleteLibraryItem(itemID, params)
+        end if
+        return
+    end if
+
     if isStringEqual(selectedPopupID, "stillwatching")
         if not isString(selectedPopupButton) then return
         processStillWatchingPopup(selectedPopupButton)
@@ -1723,4 +1730,57 @@ sub processLibraryItemPopup(selectedPopupButton as string, itemID as string, par
 
         return
     end if
+
+    if isStringEqual(selectedPopupButton, tr("Delete"))
+        promptDeleteItem(itemID, params)
+        return
+    end if
+end sub
+
+sub promptDeleteItem(itemID as string, params as object)
+    itemTitle = params.LookupCI("itemTitle") ?? tr("this item")
+    deleteMessage = tr("Delete") + " " + Chr(34) + itemTitle + Chr(34) + "?"
+
+    stopLoadingSpinner()
+    m.global.sceneManager.callFunc("optionDialog", "deleteItemConfirm", tr("Delete"), [deleteMessage], [tr("No"), tr("Yes")], { id: itemID, itemTitle: itemTitle, itemType: params.LookupCI("itemType") })
+end sub
+
+sub deleteLibraryItem(itemID as string, params as object)
+    api.items.DeleteByID(itemID)
+
+    activeScene = m.global.sceneManager.callFunc("getActiveScene")
+    if isValid(activeScene)
+        itemGrid = activeScene.findNode("itemGrid")
+        if isValid(itemGrid) and isValid(itemGrid.itemFocused)
+            itemGrid.content.removeChildIndex(itemGrid.itemFocused)
+        end if
+
+        searchRow = activeScene.findNode("searchRow")
+        if isValid(searchRow) and isValid(searchRow.rowItemFocused)
+            removeItemFromSearchRow(searchRow, itemID)
+        end if
+    end if
+
+    m.global.sceneManager.callFunc("popScene")
+end sub
+
+sub removeItemFromSearchRow(searchRow as object, itemID as string)
+    if not isValid(searchRow) then return
+    rowContent = searchRow.content
+    if not isValid(rowContent) then return
+
+    for i = 0 to rowContent.getChildCount() - 1
+        row = rowContent.getChild(i)
+        if not isValid(row) then continue for
+
+        for j = 0 to row.getChildCount() - 1
+            item = row.getChild(j)
+            if not isValid(item) then continue for
+
+            if isStringEqual(item.LookupCI("id"), itemID)
+                row.removeChildIndex(j)
+                return
+            end if
+        end for
+    end for
 end sub
